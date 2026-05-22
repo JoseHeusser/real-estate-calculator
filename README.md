@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Real Estate Investment Calculator
 
-## Getting Started
+Estimate cash flow, yield, ROI, IRR and long-term equity for a rental property. All calculations run in the browser; no backend, no data leaves the device.
 
-First, run the development server:
+> 🔗 **Live:** <https://real-estate-calculator.vercel.app>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## What it computes
+
+| Metric | What it means |
+|---|---|
+| **Monthly cash flow** | After mortgage, operating expenses and vacancy |
+| **Cash-on-cash return** | Annual cash flow / initial cash invested |
+| **Cap rate** | NOI / property value (no financing) |
+| **Gross / net yield** | Rental yield vs purchase price |
+| **LTV** | Loan-to-value ratio |
+| **Initial cash needed** | Down payment + closing costs |
+| **Projected equity** | Property value − loan balance at year N |
+| **IRR (holding period)** | Internal rate of return assuming sale at end |
+| **Total ROI at sale** | Cumulative cash flows + equity − initial outlay |
+| **Total interest paid** | Sum of interest over the holding period |
+
+Plus a full year-by-year projection table: property value, rent, expenses, mortgage, cash flow, loan balance and equity.
+
+## Methodology
+
+- **Mortgage payment**: standard amortization formula, with explicit zero-rate fallback.
+- **Amortization**: month-by-month loop. Year-end balances are exact, not approximated.
+- **Cash flow**: effective rent (after vacancy) minus operating expenses minus mortgage.
+- **Projection**: property value compounds at `appreciationRateAnnual`; rent and operating expenses compound at `rentGrowthAnnual` (as a simple inflation proxy for OPEX).
+- **IRR**: computed via bisection on NPV. Year 0 is the initial cash outflow; years 1..N are annual cash flows; year N also includes the equity recovery (sale at exit).
+
+## Stack
+
+- **Framework:** Next.js 16 (App Router) + React 19 + TypeScript
+- **Styling:** Tailwind CSS 4, mobile-first, with automatic dark mode via `prefers-color-scheme`
+- **Formatting:** `Intl.NumberFormat` for currency and percentages
+- **No backend, no API calls, no external data.**
+
+## Architecture
+
+```
+app/
+├── lib/
+│   ├── calculations.ts   # All financial logic (pure functions)
+│   ├── formatters.ts     # Intl.NumberFormat helpers
+│   └── defaults.ts       # Default inputs + per-field validation constraints
+├── components/
+│   ├── CalculatorPage.tsx
+│   ├── InputCard.tsx
+│   ├── NumberInput.tsx
+│   ├── ResultCard.tsx
+│   ├── ProjectionTable.tsx
+│   └── ScenarioBadge.tsx
+├── page.tsx
+├── layout.tsx
+└── globals.css
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Local development
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm install
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open <http://localhost:3000>.
 
-## Learn More
+## License
 
-To learn more about Next.js, take a look at the following resources:
+MIT.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by [Jose Heusser](https://github.com/JoseHeusser) using Claude Code + Cursor.
