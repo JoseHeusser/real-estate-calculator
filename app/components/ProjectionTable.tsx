@@ -1,11 +1,11 @@
 'use client';
 
 import { YearProjection } from '@/app/lib/calculations';
-import { fmtCurrency } from '@/app/lib/formatters';
+import { fmtCurrency, Currency } from '@/app/lib/formatters';
 
-type Props = { projection: YearProjection[] };
+type Props = { projection: YearProjection[]; currency: Currency };
 
-export default function ProjectionTable({ projection }: Props) {
+export default function ProjectionTable({ projection, currency }: Props) {
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
       <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
@@ -32,15 +32,15 @@ export default function ProjectionTable({ projection }: Props) {
             {projection.map((row, i) => (
               <tr key={row.year} className={i % 2 ? 'bg-slate-50/50 dark:bg-slate-950/30' : 'bg-white dark:bg-slate-900'}>
                 <td className="px-4 py-2.5 font-mono text-slate-500 dark:text-slate-400">{row.year}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-slate-900 dark:text-slate-100">{fmtCurrency(row.propertyValue)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtCurrency(row.annualRent)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtCurrency(row.annualExpenses)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtCurrency(row.annualMortgagePayments)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-slate-900 dark:text-slate-100">{fmtCurrency(row.propertyValue, currency)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtCurrency(row.annualRent, currency)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtCurrency(row.annualExpenses, currency)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-300">{fmtCurrency(row.annualMortgagePayments, currency)}</td>
                 <td className={`px-4 py-2.5 text-right tabular-nums font-semibold ${
                   row.annualCashFlow >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
-                }`}>{fmtCurrency(row.annualCashFlow)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums text-slate-500 dark:text-slate-400">{fmtCurrency(row.loanBalance)}</td>
-                <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-indigo-700 dark:text-indigo-400">{fmtCurrency(row.equity)}</td>
+                }`}>{fmtCurrency(row.annualCashFlow, currency)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums text-slate-500 dark:text-slate-400">{fmtCurrency(row.loanBalance, currency)}</td>
+                <td className="px-4 py-2.5 text-right tabular-nums font-semibold text-indigo-700 dark:text-indigo-400">{fmtCurrency(row.equity, currency)}</td>
               </tr>
             ))}
           </tbody>

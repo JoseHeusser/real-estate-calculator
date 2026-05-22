@@ -1,16 +1,54 @@
 // Locale-aware formatters using Intl.NumberFormat.
 
-const currency = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-});
+export type Currency = 'USD' | 'EUR' | 'GBP' | 'CHF' | 'CAD' | 'AUD' | 'JPY' | 'CLP';
 
-const currencyPrecise = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 2,
-});
+const CURRENCY_LOCALE: Record<Currency, string> = {
+  USD: 'en-US',
+  EUR: 'de-DE',
+  GBP: 'en-GB',
+  CHF: 'de-CH',
+  CAD: 'en-CA',
+  AUD: 'en-AU',
+  JPY: 'ja-JP',
+  CLP: 'es-CL',
+};
+
+export const CURRENCY_LABEL: Record<Currency, string> = {
+  USD: 'USD · $',
+  EUR: 'EUR · €',
+  GBP: 'GBP · £',
+  CHF: 'CHF · Fr',
+  CAD: 'CAD · $',
+  AUD: 'AUD · $',
+  JPY: 'JPY · ¥',
+  CLP: 'CLP · $',
+};
+
+export const CURRENCY_SYMBOL: Record<Currency, string> = {
+  USD: '$',
+  EUR: '€',
+  GBP: '£',
+  CHF: 'Fr',
+  CAD: '$',
+  AUD: '$',
+  JPY: '¥',
+  CLP: '$',
+};
+
+function makeCurrencyFormatter(currency: Currency, precise: boolean): Intl.NumberFormat {
+  // JPY and CLP have no decimals by convention.
+  const noDecimal = currency === 'JPY' || currency === 'CLP';
+  return new Intl.NumberFormat(CURRENCY_LOCALE[currency], {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: noDecimal ? 0 : precise ? 2 : 0,
+  });
+}
+
+export function fmtCurrency(v: number, currency: Currency, opts?: { precise?: boolean }): string {
+  if (!Number.isFinite(v)) return '—';
+  return makeCurrencyFormatter(currency, opts?.precise ?? false).format(v);
+}
 
 const percent = new Intl.NumberFormat('en-US', {
   style: 'percent',
@@ -21,11 +59,6 @@ const percent = new Intl.NumberFormat('en-US', {
 const number = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 1,
 });
-
-export function fmtCurrency(v: number, opts?: { precise?: boolean }): string {
-  if (!Number.isFinite(v)) return '—';
-  return opts?.precise ? currencyPrecise.format(v) : currency.format(v);
-}
 
 export function fmtPercent(v: number): string {
   if (!Number.isFinite(v)) return '—';
