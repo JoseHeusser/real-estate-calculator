@@ -2,7 +2,7 @@
 
 Estimate cash flow, yield, ROI, IRR and long-term equity for a rental property. All calculations run in the browser; no backend, no data leaves the device.
 
-> 🔗 **Live:** <https://real-estate-calculator.vercel.app>
+> 🔗 **Live:** <https://real-estate-calculator-nine.vercel.app>
 
 ## What it computes
 
